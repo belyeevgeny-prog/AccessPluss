@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "showHudCard": true,
+  "highContrast": true,
+  "uiScale": 1.1,
+  "hudOpacity": 90,
+  "themePreset": 0,
+  "radarEnabled": false,
+  "radarRange": 64,
+  "radarShowDistance": true,
+  "targetHintEnabled": true,
+  "targetHintRange": 8,
+  "discoveredOreLabels": true
+}

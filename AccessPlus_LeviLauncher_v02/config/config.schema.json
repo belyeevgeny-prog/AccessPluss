@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AccessPlus",
+  "description": "Accessibility options. Game-dependent reserved features are inactive.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 2,
+      "title": "Версия конфигурации"
+    },
+    "showHudCard": {
+      "type": "boolean",
+      "title": "HUD • Показывать карточку"
+    },
+    "highContrast": {
+      "type": "boolean",
+      "title": "HUD • Высокая контрастность"
+    },
+    "uiScale": {
+      "type": "number",
+      "minimum": 0.75,
+      "maximum": 1.5,
+      "title": "HUD • Масштаб интерфейса"
+    },
+    "hudOpacity": {
+      "type": "integer",
+      "minimum": 25,
+      "maximum": 100,
+      "title": "HUD • Прозрачность панели (%)"
+    },
+    "themePreset": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3,
+      "title": "HUD • Тема"
+    },
+    "radarEnabled": {
+      "type": "boolean",
+      "title": "TEAM • Компас команды (зарезервировано)"
+    },
+    "radarRange": {
+      "type": "integer",
+      "minimum": 8,
+      "maximum": 256,
+      "title": "TEAM • Дальность компаса"
+    },
+    "radarShowDistance": {
+      "type": "boolean",
+      "title": "TEAM • Показывать расстояние"
+    },
+    "targetHintEnabled": {
+      "type": "boolean",
+      "title": "VISIBLE TARGET • Подсказка (зарезервировано)"
+    },
+    "targetHintRange": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 16,
+      "title": "VISIBLE TARGET • Дальность подсказки"
+    },
+    "discoveredOreLabels": {
+      "type": "boolean",
+      "title": "DISCOVERED ORES • Метки найденных руд (зарезервировано)"
+    }
+  },
+  "required": [
+    "version"
+  ]
+}

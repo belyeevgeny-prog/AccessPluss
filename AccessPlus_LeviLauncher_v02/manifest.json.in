@@ -1,0 +1,8 @@
+{
+  "name": "AccessPlus",
+  "version": "0.3.0",
+  "type": "preload-native",
+  "entry": "libaccessplus.so",
+  "author": "AccessPlus",
+  "description": "Accessibility menu and HUD tools for LeviLauncher Android"
+}
