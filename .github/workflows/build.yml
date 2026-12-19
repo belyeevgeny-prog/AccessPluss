@@ -20,10 +20,13 @@ jobs:
         with:
           packages: 'ndk;28.2.13676358'
 
-      - name: Install tools and Boost
+      - name: Install dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y ninja-build zip cmake libboost-all-dev
+          mkdir -p "$GITHUB_WORKSPACE/boost-headers"
+          cp -r /usr/include/boost "$GITHUB_WORKSPACE/boost-headers/"
+          test -f "$GITHUB_WORKSPACE/boost-headers/boost/pfr.hpp"
 
       - name: Build AccessPlus
         run: |
@@ -33,7 +36,8 @@ jobs:
             -DANDROID_ABI=arm64-v8a \
             -DANDROID_PLATFORM=android-21 \
             -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_CXX_FLAGS="-I/usr/include"
+            -DCMAKE_CXX_FLAGS="-I$GITHUB_WORKSPACE/boost-headers"
+
           cmake --build build --parallel 2
 
       - name: Find build outputs
