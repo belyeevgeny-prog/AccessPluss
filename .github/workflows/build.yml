@@ -12,17 +12,18 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Download source
+        uses: actions/checkout@v4
 
       - name: Setup Android
         uses: android-actions/setup-android@v3
         with:
           packages: 'ndk;28.2.13676358'
 
-      - name: Install tools
+      - name: Install tools and Boost
         run: |
           sudo apt-get update
-          sudo apt-get install -y ninja-build zip cmake
+          sudo apt-get install -y ninja-build zip cmake libboost-all-dev
 
       - name: Build AccessPlus
         run: |
@@ -31,7 +32,8 @@ jobs:
             -DCMAKE_TOOLCHAIN_FILE="$ANDROID_HOME/ndk/28.2.13676358/build/cmake/android.toolchain.cmake" \
             -DANDROID_ABI=arm64-v8a \
             -DANDROID_PLATFORM=android-21 \
-            -DCMAKE_BUILD_TYPE=Release
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_CXX_FLAGS="-I/usr/include"
           cmake --build build --parallel 2
 
       - name: Find build outputs
