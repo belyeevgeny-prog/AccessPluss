@@ -23,10 +23,10 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y ninja-build zip cmake libboost-all-dev
-          mkdir -p "$GITHUB_WORKSPACE/boost-headers"
-          cp -r /usr/include/boost "$GITHUB_WORKSPACE/boost-headers/"
-          test -f "$GITHUB_WORKSPACE/boost-headers/boost/pfr.hpp"
+          sudo apt-get install -y ninja-build zip cmake libboost-all-dev libmagicenum-dev
+          mkdir -p "$GITHUB_WORKSPACE/extra-headers"
+          cp -r /usr/include/boost "$GITHUB_WORKSPACE/extra-headers/"
+          cp -r /usr/include/magic_enum "$GITHUB_WORKSPACE/extra-headers/"
 
       - name: Build AccessPlus
         run: |
@@ -36,13 +36,9 @@ jobs:
             -DANDROID_ABI=arm64-v8a \
             -DANDROID_PLATFORM=android-21 \
             -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_CXX_FLAGS="-I$GITHUB_WORKSPACE/boost-headers"
+            -DCMAKE_CXX_FLAGS="-I$GITHUB_WORKSPACE/extra-headers"
 
           cmake --build build --parallel 2
-
-      - name: Find build outputs
-        run: |
-          find build -type f \( -name '*.so' -o -name 'manifest.json' \)
 
       - name: Upload build files
         uses: actions/upload-artifact@v4
