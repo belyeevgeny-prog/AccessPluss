@@ -1,27 +1,31 @@
+
 name: Build AccessPlus Android
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    tags: ["v*"]
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Android SDK and NDK r28c
+      - name: Setup Android
         uses: android-actions/setup-android@v3
+        with:
+          packages: 'ndk;28.2.13676358'
 
-      - name: Install build tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ninja-build zip
-          sdkmanager "ndk;28.2.13676358"
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y ninja-build zip
 
-      - name: Configure for Android arm64-v8a
+      - name: Configure
+        working-directory: AccessPlus_LeviLauncher_v02
         run: |
           cmake -S . -B build-arm64-v8a -G Ninja \
             -DCMAKE_TOOLCHAIN_FILE="$ANDROID_HOME/ndk/28.2.13676358/build/cmake/android.toolchain.cmake" \
@@ -30,10 +34,12 @@ jobs:
             -DANDROID_STL=c++_shared \
             -DCMAKE_BUILD_TYPE=Release
 
-      - name: Compile native library
+      - name: Compile
+        working-directory: AccessPlus_LeviLauncher_v02
         run: cmake --build build-arm64-v8a --config Release
 
-      - name: Package .levipack
+      - name: Package
+        working-directory: AccessPlus_LeviLauncher_v02
         run: |
           set -e
           mkdir -p dist/arm64-v8a/AccessPlus/config
@@ -41,10 +47,10 @@ jobs:
           cp build-arm64-v8a/package/AccessPlus/manifest.json dist/arm64-v8a/AccessPlus/
           cp config/config.json dist/arm64-v8a/AccessPlus/config/
           cp config/config.schema.json dist/arm64-v8a/AccessPlus/config/
-          cd dist/arm64-v8a/AccessPlus
-          zip -r ../AccessPlus-0.3.0-arm64-v8a.levipack .
+          cd dist/arm64-v8a
+          zip -r AccessPlus-0.3.1-arm64-v8a.levipack AccessPlus
 
       - uses: actions/upload-artifact@v4
         with:
-          name: AccessPlus-0.3.0-arm64-v8a
-          path: dist/arm64-v8a/*.levipack
+          name: AccessPlus-levipack
+          path: AccessPlus_LeviLauncher_v02/dist/arm64-v8a/*.levipack
