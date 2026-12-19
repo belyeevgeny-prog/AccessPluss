@@ -1,37 +1,56 @@
-name: Unpack AccessPlus
+
+name: Build AccessPlus Android
 
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [main]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  unpack:
+  build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
-      - name: Extract project
-        run: |
-          ZIP=$(find . -maxdepth 1 -name '*.zip' | head -n 1)
-          if [ -z "$ZIP" ]; then
-            echo "ZIP archive not found"
-            exit 1
-          fi
-          mkdir extracted
-          unzip -q "$ZIP" -d extracted
-          cp -a extracted/. .
-          rm -rf extracted
-          rm "$ZIP"
+      - name: Setup Android
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'ndk;28.2.13676358'
 
-      - name: Commit extracted files
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y ninja-build zip
+
+      - name: Configure
+        working-directory: AccessPlus_LeviLauncher_v02
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -m "Extract AccessPlus source"
-          git push
+          cmake -S . -B build-arm64-v8a -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE="$ANDROID_HOME/ndk/28.2.13676358/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-21 \
+            -DANDROID_STL=c++_shared \
+            -DCMAKE_BUILD_TYPE=Release
+
+      - name: Compile
+        working-directory: AccessPlus_LeviLauncher_v02
+        run: cmake --build build-arm64-v8a --config Release
+
+      - name: Package
+        working-directory: AccessPlus_LeviLauncher_v02
+        run: |
+          set -e
+          mkdir -p dist/arm64-v8a/AccessPlus/config
+          cp build-arm64-v8a/package/AccessPlus/libaccessplus.so dist/arm64-v8a/AccessPlus/
+          cp build-arm64-v8a/package/AccessPlus/manifest.json dist/arm64-v8a/AccessPlus/
+          cp config/config.json dist/arm64-v8a/AccessPlus/config/
+          cp config/config.schema.json dist/arm64-v8a/AccessPlus/config/
+          cd dist/arm64-v8a
+          zip -r AccessPlus-0.3.1-arm64-v8a.levipack AccessPlus
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AccessPlus-levipack
+          path: AccessPlus_LeviLauncher_v02/dist/arm64-v8a/*.levipack
