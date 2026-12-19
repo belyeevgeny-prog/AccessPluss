@@ -1,0 +1,45 @@
+
+name: Build AccessPlus Android
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Android
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'ndk;28.2.13676358'
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build zip cmake
+
+      - name: Build AccessPlus
+        run: |
+          set -e
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE="$ANDROID_HOME/ndk/28.2.13676358/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-21 \
+            -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2
+
+      - name: Find build outputs
+        run: |
+          find build -type f \( -name '*.so' -o -name 'manifest.json' \)
+
+      - name: Upload build files
+        uses: actions/upload-artifact@v4
+        with:
+          name: AccessPlus-build
+          path: build/
